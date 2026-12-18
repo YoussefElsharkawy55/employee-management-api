@@ -1,0 +1,27 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: directory
+      POSTGRES_USER: directory
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?required}
+    volumes: ["records:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U directory"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  api:
+    build: .
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/directory
+      DB_PASSWORD: ${DB_PASSWORD:?required}
+      JWT_SECRET: ${JWT_SECRET:?required}
+      EDITOR_KEY: ${EDITOR_KEY:?required}
+      VIEWER_KEY: ${VIEWER_KEY:?required}
+volumes:
+  records: {}
